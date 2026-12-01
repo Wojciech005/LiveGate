@@ -1,3 +1,4 @@
+import { StatusBadge } from "@/components/status-badge";
 import { pages, teams } from "@/lib/mock-data";
 
 function getTeamName(teamId: string): string {
@@ -30,7 +31,9 @@ export default function DashboardPage() {
                   {page.url}
                 </a>
               </td>
-              <td className="py-2 pr-4">{page.status}</td>
+              <td className="py-2 pr-4">
+                <StatusBadge status={page.status} />
+              </td>
               <td className="py-2">{getTeamName(page.requestedByTeamId)}</td>
             </tr>
           ))}
