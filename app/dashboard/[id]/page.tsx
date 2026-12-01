@@ -1,7 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/status-badge";
-import { getPageById, getTeamName, pages } from "@/lib/mock-data";
+import {
+  canGoLive,
+  getTeamApprovalState,
+  type TeamApprovalState,
+} from "@/lib/approval-logic";
+import {
+  getApprovalsForPage,
+  getPageById,
+  getTeamName,
+  pages,
+} from "@/lib/mock-data";
+
+const STATE_TEXT_COLOR: Record<TeamApprovalState, string> = {
+  approved: "text-green-700 dark:text-green-400",
+  rejected: "text-red-700 dark:text-red-400",
+  pending: "text-zinc-500",
+};
 
 // Tells Next.js which ids exist, so it can prerender these pages at build time.
 // (Required here because `cacheComponents` is enabled in next.config.ts.)
@@ -18,6 +34,10 @@ export default async function PageDetail({
   if (!page) {
     notFound();
   }
+
+  const approvals = getApprovalsForPage(page.id);
+  const teamStates = getTeamApprovalState(page, approvals);
+  const readyToGoLive = canGoLive(page, approvals);
 
   const createdDate = new Date(page.createdAt).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -59,7 +79,25 @@ export default async function PageDetail({
         <dd>{getTeamName(page.requestedByTeamId)}</dd>
 
         <dt className="font-medium text-zinc-500">Required teams</dt>
-        <dd>{page.requiredTeamIds.map(getTeamName).join(", ")}</dd>
+        <dd>
+          <ul className="space-y-1">
+            {teamStates.map(({ teamId, state }) => (
+              <li key={teamId}>
+                {getTeamName(teamId)}:{" "}
+                <span className={`font-medium ${STATE_TEXT_COLOR[state]}`}>
+                  {state}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </dd>
+
+        <dt className="font-medium text-zinc-500">Can go live</dt>
+        <dd className="font-medium">
+          {readyToGoLive
+            ? "Yes, all required teams have approved."
+            : "No, waiting on approvals or rejected."}
+        </dd>
 
         <dt className="font-medium text-zinc-500">Created</dt>
         <dd>{createdDate}</dd>

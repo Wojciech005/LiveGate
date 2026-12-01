@@ -14,3 +14,14 @@ export type Page = {
   requiredTeamIds: string[];
   createdAt: string; // ISO 8601 date string, e.g. "2026-11-20T09:00:00Z"
 };
+
+export type ApprovalDecision = "approved" | "rejected";
+
+export type Approval = {
+  id: string;
+  pageId: string;
+  teamId: string;
+  decision: ApprovalDecision;
+  comment: string;
+  createdAt: string; // ISO 8601 date string
+};
