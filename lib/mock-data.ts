@@ -52,3 +52,11 @@ export const pages: Page[] = [
     createdAt: "2026-11-05T16:00:00Z",
   },
 ];
+
+export function getPageById(id: string): Page | undefined {
+  return pages.find((page) => page.id === id);
+}
+
+export function getTeamName(teamId: string): string {
+  return teams.find((team) => team.id === teamId)?.name ?? "Unknown team";
+}

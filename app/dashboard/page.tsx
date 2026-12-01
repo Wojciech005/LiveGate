@@ -1,9 +1,6 @@
+import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
-import { pages, teams } from "@/lib/mock-data";
-
-function getTeamName(teamId: string): string {
-  return teams.find((team) => team.id === teamId)?.name ?? "Unknown team";
-}
+import { getTeamName, pages } from "@/lib/mock-data";
 
 export default function DashboardPage() {
   return (
@@ -25,7 +22,14 @@ export default function DashboardPage() {
               key={page.id}
               className="border-b border-zinc-200 dark:border-zinc-800"
             >
-              <td className="py-2 pr-4">{page.title}</td>
+              <td className="py-2 pr-4">
+                <Link
+                  href={`/dashboard/${page.id}`}
+                  className="font-medium hover:underline"
+                >
+                  {page.title}
+                </Link>
+              </td>
               <td className="py-2 pr-4">
                 <a href={page.url} className="underline">
                   {page.url}
